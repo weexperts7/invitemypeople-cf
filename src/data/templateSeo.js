@@ -30,6 +30,40 @@ const CATEGORY = {
 
 export const rupees = (n) => `₹${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`
 
+// A screenshot of each design as it opens on a phone, in
+// public/images/templates/<id>.jpg (720x1503). It is the Product image Google
+// needs for merchant listings and the preview shown on the template's page.
+// Every template with a price needs one: add the file here when a new
+// template goes on sale, or its Product markup ships without an image.
+const PREVIEW_SIZE = { width: 720, height: 1503 }
+const PREVIEW_IMAGES = new Set([
+  'wedding/mahogany-seal',
+  'wedding/rajasthani-royal',
+  'wedding/royal-festive-vibrant',
+  'wedding/gujarati-traditional',
+  'wedding/vrindavan-radha-krishna',
+  'wedding/western-elegant-minimalist',
+  'wedding/south-indian-temple-gold',
+  'wedding/punjabi-phulkari',
+  'wedding/royal-mughal',
+  'wedding/bengali-traditional',
+  'wedding/midnight-noir',
+  'wedding/regal-onyx',
+  'wedding/velvet-theatre',
+  'wedding/rang-mahal',
+  'satsang/shukrana-darshan',
+  'satsang/gulab-marg',
+])
+
+function previewImage(kind, id, name) {
+  if (!PREVIEW_IMAGES.has(`${kind}/${id}`)) return null
+  return {
+    src: `/images/templates/${id}.jpg`,
+    alt: `The ${name} invitation design as it opens on a phone`,
+    ...PREVIEW_SIZE,
+  }
+}
+
 function whatsappLink(message) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
 }
@@ -213,9 +247,11 @@ export function templatePage(kind, template, overrides = {}) {
   const how = howItWorks(kind, template)
   const priceText = priceParagraph(kind, template, overrides)
   const appNote = 'Guests need no app and no account: it opens from a link on any phone.'
+  const image = previewImage(kind, id, name)
 
   const body = [
     { breadcrumb },
+    ...(image ? [{ image }] : []),
     ...copy.intro,
     { h2: `Who ${name} is for` },
     copy.suits,
@@ -252,6 +288,7 @@ export function templatePage(kind, template, overrides = {}) {
       description: meta,
       category: 'Digital invitation',
       brand: { '@type': 'Brand', name: 'InviteMyPeople' },
+      ...(image ? { image: `${SITE_URL}${image.src}` } : {}),
       url,
       offers: {
         '@type': 'Offer',
@@ -292,6 +329,7 @@ export function templatePage(kind, template, overrides = {}) {
       madeFor: kind === 'wedding' ? `${template.weddingType} weddings` : kind === 'satsang' ? 'Guruji Satsangs' : 'Ganesh Chaturthi',
       delivery: kind === 'ganesh' ? 'Launching soon' : template.hasOwnCreateCta ? 'Made by hand' : 'Ready instantly',
       title: { name, type: h1.slice(name.length + 3) },
+      image,
       priceHeading: kind === 'ganesh' ? 'Pricing' : 'Price',
       priceText,
       price: facts ? facts.price : null,

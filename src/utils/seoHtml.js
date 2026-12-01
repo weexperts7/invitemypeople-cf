@@ -73,8 +73,9 @@ function renderSegments(segments) {
 
 // Block shapes (also documented in blogPosts.js): a string is a <p>; an array
 // is a <p> of text and { text, href } links; then { h2 }, { h3 }, { cta },
-// { widget }, and two more for template pages: { links: [{ text, href }] }
-// (a list of internal links) and { breadcrumb: [{ label, href? }] }.
+// { widget }, and three more for template pages: { links: [{ text, href }] }
+// (a list of internal links), { breadcrumb: [{ label, href? }] } and
+// { image: { src, alt, width, height } } (the design's preview screenshot).
 export function renderBodyBlock(block) {
   if (typeof block === 'string') return `<p>${escapeHtml(block)}</p>`
   if (Array.isArray(block)) return `<p>${renderSegments(block)}</p>`
@@ -85,6 +86,10 @@ export function renderBodyBlock(block) {
     return `<ul>${block.links
       .map((l) => `<li><a href="${escapeHtml(l.href)}">${escapeHtml(l.text)}</a></li>`)
       .join('')}</ul>`
+  }
+  if (block.image) {
+    const { src, alt, width, height } = block.image
+    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}">`
   }
   if (block.breadcrumb) {
     const items = block.breadcrumb.map(

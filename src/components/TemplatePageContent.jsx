@@ -88,6 +88,20 @@ export default function TemplatePageContent({ kind, template }) {
           </div>
         </dl>
 
+        {parts.image && (
+          <figure className="tpc-preview">
+            <img
+              src={parts.image.src}
+              alt={parts.image.alt}
+              width={parts.image.width}
+              height={parts.image.height}
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>As it opens on a phone</figcaption>
+          </figure>
+        )}
+
         <p className="tpc-lead">{firstIntro}</p>
         {moreIntro.map((text) => (
           <p key={text} className="tpc-p">
